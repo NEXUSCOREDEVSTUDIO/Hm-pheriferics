@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HM Peripherals | Elite Gaming Gear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- SDK de PayPal con manejo de errores para entornos restringidos -->
+    <script
+        src="https://www.paypal.com/sdk/js?client-id=AXhOXSEflhJ0l-Lba-11JOikxaexjcG1_CQjK4jYHGVpB_FDULWW-AX3gFLFDREUwMuqISU0Wz4CQqEA&currency=USD&components=buttons&enable-funding=venmo,card"
+        data-sdk-integration-source="developer-studio"
+        crossorigin="anonymous"
+    ></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0.4), #0a0a0a), url('https://images.printify.com/mockup/696586e3743d6c0e80044864/65240/6570/desk-mat.jpg?camera_label=front&t=1768340493396&s=1000');
+            background-size: cover;
+            background-position: center;
+        }
+        .cart-drawer {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cart-drawer.open {
+            transform: translateX(0);
+        }
+        .badge-pop {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navegación -->
+    <nav class="fixed w-full z-50 px-6 py-4 flex justify-between items-center bg-black/50 backdrop-blur-md border-b border-white/10">
+        <div class="text-2xl font-extrabold tracking-tighter text-blue-500">HM <span class="text-white">PERIPHERALS</span></div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleCart()" class="relative p-2 hover:bg-white/10 rounded-full transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-blue-600 text-[10px] font-bold px-1.5 py-0.5 rounded-full hidden">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Carrito Lateral -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-sm"></div>
+    <div id="cart-drawer" class="fixed right-0 top-0 h-full w-full max-w-md bg-zinc-900 z-[70] cart-drawer border-l border-white/10 p-8 flex flex-col shadow-2xl">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold uppercase tracking-tight text-blue-500">Tu Carrito</h2>
+            <button onclick="toggleCart()" class="text-gray-400 hover:text-white text-3xl transition">&times;</button>
+        </div>
+
+        <div id="cart-items" class="flex-grow overflow-y-auto space-y-6">
+            <p class="text-gray-500 text-center py-20 italic">El carrito está vacío.</p>
+        </div>
+
+        <div class="border-t border-white/10 pt-6 mt-6">
+            <div class="flex justify-between text-xl font-bold mb-6">
+                <span>TOTAL</span>
+                <span id="cart-total" class="text-blue-500">0.00$</span>
+            </div>
+            <!-- Contenedor de Botones -->
+            <div id="paypal-button-container" class="min-h-[150px]"></div>
+            <p id="empty-cart-msg" class="text-center text-sm text-gray-500 mt-2">Añade productos para proceder al pago</p>
+            <div id="error-display" class="hidden text-xs text-red-400 mt-4 text-center bg-red-400/10 p-2 rounded">
+                Nota: Los botones de pago pueden no visualizarse correctamente en el editor debido a restricciones de seguridad.
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center hero-gradient px-6 text-center">
+        <div class="max-w-4xl">
+            <h1 class="text-5xl md:text-8xl font-black mb-6 tracking-tight leading-none uppercase">
+                HM <span class="text-blue-500">Peripherals</span>
+            </h1>
+            <p class="text-xl text-gray-300 mb-10 font-light">Equipamiento de élite para el jugador profesional.</p>
+            <button onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-500/20">Explorar HM 1</button>
+        </div>
+    </section>
+
+    <!-- Productos -->
+    <section id="productos" class="py-24 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <img src="https://images.printify.com/mockup/696586e3743d6c0e80044864/65240/6570/desk-mat.jpg?camera_label=front&t=1768340493396&s=800" alt="HM 1 Desk Mat" class="rounded-xl shadow-2xl border border-white/10">
+            <div class="space-y-8">
+                <h3 class="text-4xl font-extrabold">HM 1 - Desk Mat Elite</h3>
+                <p class="text-gray-400 text-lg">Precisión quirúrgica y tejido de microfibra optimizado para gaming.</p>
+                <div class="flex items-center gap-6">
+                    <div class="text-4xl font-black">34.99$</div>
+                    <button onclick="addToCart('HM 1 - Desk Mat Elite', 34.99, 'https://images.printify.com/mockup/696586e3743d6c0e80044864/65240/6570/desk-mat.jpg?camera_label=front&t=1768340493396&s=150')" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-black transition-all active:scale-95">AÑADIR</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let cart = [];
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('open');
+            document.getElementById('cart-overlay').classList.toggle('hidden');
+        }
+
+        function addToCart(name, price, img) {
+            const item = cart.find(i => i.name === name);
+            if (item) item.quantity++;
+            else cart.push({ name, price, img, quantity: 1 });
+            updateCartUI();
+            if(!document.getElementById('cart-drawer').classList.contains('open')) toggleCart();
+        }
+
+        function removeFromCart(name) {
+            cart = cart.filter(i => i.name !== name);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalDisplay = document.getElementById('cart-total');
+            const countBadge = document.getElementById('cart-count');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const errorDisplay = document.getElementById('error-display');
+            
+            container.innerHTML = '';
+            let total = 0;
+            let count = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-20 italic">Vacío</p>';
+                document.getElementById('paypal-button-container').innerHTML = '';
+                emptyMsg.style.display = 'block';
+                errorDisplay.classList.add('hidden');
+            } else {
+                emptyMsg.style.display = 'none';
+                cart.forEach(item => {
+                    total += item.price * item.quantity;
+                    count += item.quantity;
+                    container.innerHTML += `
+                        <div class="flex items-center gap-4 bg-white/5 p-4 rounded-xl">
+                            <img src="${item.img}" class="w-12 h-12 object-cover rounded border border-white/10">
+                            <div class="flex-grow text-sm font-bold uppercase">${item.name}</div>
+                            <div class="text-blue-500 font-bold">${item.price}$</div>
+                            <button onclick="removeFromCart('${item.name}')" class="text-gray-500 text-xl">&times;</button>
+                        </div>`;
+                });
+                renderPayPalButtons(total.toFixed(2));
+            }
+            totalDisplay.innerText = total.toFixed(2) + '$';
+            countBadge.innerText = count;
+            countBadge.style.display = count > 0 ? 'block' : 'none';
+        }
+
+        function renderPayPalButtons(total) {
+            const container = document.getElementById('paypal-button-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            setTimeout(() => {
+                if (typeof paypal !== 'undefined') {
+                    paypal.Buttons({
+                        style: { layout: 'vertical', color: 'gold', shape: 'rect' },
+                        createOrder: (data, actions) => {
+                            return actions.order.create({
+                                purchase_units: [{ amount: { currency_code: "USD", value: total } }]
+                            });
+                        },
+                        onApprove: (data, actions) => {
+                            return actions.order.capture().then(details => {
+                                alert('Pago exitoso, ' + details.payer.name.given_name);
+                                cart = []; updateCartUI(); toggleCart();
+                            });
+                        },
+                        onError: (err) => {
+                            console.warn("PayPal SDK restringido.");
+                            document.getElementById('error-display').classList.remove('hidden');
+                        }
+                    }).render('#paypal-button-container').catch(e => {
+                        document.getElementById('error-display').classList.remove('hidden');
+                    });
+                }
+            }, 100);
+        }
+
+        window.onload = () => { if(cart.length > 0) updateCartUI(); };
+    </script>
+</body>
+</html>
